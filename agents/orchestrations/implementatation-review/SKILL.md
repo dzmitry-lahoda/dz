@@ -5,10 +5,10 @@ description: Coordinate automated code review of pull requests, branches, commit
 
 ## Requires
 
-- Caller already shelled into proper env or container, so model must not and will not do any attempt to switch shell. From pwd of root orchestrator agent.
+- Already shelled into proper review env or container. 🏋️: high. If repo has its own nix, shell into it after secure check 
 - You are authorized to spawn subagents for this workflow.
 - Resolve skills from the installed catalog first, then this repository's `.agents/skills/` and `skills/` directories. Search similar names when an exact match is absent; inspect `name`, `description`, and the procedure before accepting a candidate. Record aliases and resolved paths in `remote-skills.md`. A placeholder is a configuration blocker, not a successfully loaded skill.
-- Use tools provisioned before startup, preferably through the declared Nix configuration. Do not switch shells or install tools merely because a selected skill suggests it.
+- Use tools provisioned before startup, preferably through the declared Nix configuration. 🏋️: High,if erpotneeds some tools, nix it  int
 - Any finding must pass the Verify Findings step.
 - Allow localhost access calls.
 
@@ -33,7 +33,7 @@ If expected or desired behaviour of change is not aligned, not documented, not c
 
 ## Review Workflow
 
-Each run must produce review artifacts under `/tmp/n1/<repo-name>-pr-issues-review/<target>-<timestamp>/`, where `<target>` is a filesystem-safe name such as `pr-2785` and `<timestamp>` is UTC in `YYYYMMDDTHHMMSSZ` form. Include at least these files:
+Each run must produce review artifacts under `/tmp/{repo-name}<repo-name>-pr-issues-review/<target>-<timestamp>/`, where `<target>` is a filesystem-safe name such as `pr-2785` and `<timestamp>` is UTC in `YYYYMMDDTHHMMSSZ` form. Include at least these files:
 
 - `change-context.md`: target metadata, base and head refs, changed files, commits, review comments, CI state, fetched local refs, and diff summary.
 - `code-context.md`: changed entry points, affected call paths, invariants, related tests, runtime dependencies, blast radius, and unresolved context gaps.
@@ -104,9 +104,9 @@ Produce one concise GitHub/change context artifact that all later steps must con
 - For a GitHub PR, fetch stable local refs from the remote branch names, not from `origin/<branch>` refspecs. Example:
 
   ```sh
-  git fetch origin pull/<PR>/head:refs/tmp/n1/pr-<PR> <baseRefName>:refs/tmp/n1/pr-<PR>-base
-  git diff --stat refs/tmp/n1/pr-<PR>-base...refs/tmp/n1/pr-<PR>
-  git diff --find-renames refs/tmp/n1/pr-<PR>-base...refs/tmp/n1/pr-<PR>
+  git fetch origin pull/<PR>/head:refs/tmp/{repo-name}pr-<PR> <baseRefName>:refs/tmp/{repo-name}pr-<PR>-base
+  git diff --stat refs/tmp/{repo-name}pr-<PR>-base...refs/tmp/{repo-name}pr-<PR>
+  git diff --find-renames refs/tmp/{repo-name}pr-<PR>-base...refs/tmp/{repo-name}pr-<PR>
   ```
 
   If metadata includes base and head OIDs, verify fetched refs against them and record the merge-base OID used by the three-dot diff. If refs moved during acquisition, reconcile metadata and fetched revisions before review; report the pinned snapshot explicitly. Fork-ref recovery and retries follow the current failure policy. At reporting, check for a newer head and disclose snapshot staleness without silently mixing revisions.

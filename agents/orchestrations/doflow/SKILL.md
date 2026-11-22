@@ -44,7 +44,13 @@ goal - ???
 roles - auditor, senior engineer
 rules - ???
 
-effort - how many resourcs to spend on goal
+## Effort
+
+Symbol: 🏋️
+
+how many resourcs to spend on goal.
+
+
 task ????
 speed - how was resources are consumed
 

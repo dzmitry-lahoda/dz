@@ -14,6 +14,17 @@ url = "github:trailofbits/trailmark/pull/75/head";
       url = "github:trailofbits/necessist/pull/2005/head";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    dylint.url = "github:trailofbits/dylint/pull/2216/head";
+    verifpal.url = "github:symbolicsoft/verifpal/pull/76/head";
+    veil = {
+      url = "github:verse-lab/veil/v4.35.0";
+      flake = false;
+    };
+    dylean = {
+      # This revision uses Lean 4.35.0 from nixos-unstable.
+      url = "github:BobDyLean/dylean/113edd274418290b85c585778f2a1c5a2b20e032";
+      flake = false;
+    };
     agent-skills = {
       url = "github:Kyure-A/agent-skills-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -159,18 +170,26 @@ url = "github:trailofbits/trailmark/pull/75/head";
             config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "codeql";
           };
           unstablePkgs = import nixpkgs-unstable { inherit system; };
+          lean = unstablePkgs.lean4.overrideAttrs (previous: {
+            allowSubstitutes = false;
+            # lean-cvc5 uses System.Platform.target to select its native library.
+            cmakeFlags = previous.cmakeFlags ++ [
+              "-DLEAN_PLATFORM_TARGET=${unstablePkgs.stdenv.hostPlatform.config}"
+            ];
+          });
           commonPackages = [
             pkgs.bashInteractive
             pkgs.codeql
             pkgs.postgresql
             trailmark.packages.${system}.default
             necessist.packages.${system}.default
+            inputs.verifpal.packages.${system}.default
             pkgs.uv
             pkgs.sqruff
             pkgs.secretspec
             pkgs.jdk17_headless
             pkgs.nodejs_22
-            pkgs.lean4
+            lean
             pkgs.tlaplus
             pkgs.quint
             unstablePkgs.squawk
@@ -185,16 +204,24 @@ url = "github:trailofbits/trailmark/pull/75/head";
             unstablePkgs.slack-cli
             unstablePkgs.ast-grep
             unstablePkgs.google-cloud-sdk
+            inputs.dylint.packages.${system}.default
+            unstablePkgs.rust-analyzer
           ];
           mkAgentShell = target: pkgs.mkShell {
             shellHook = "${mkSkillInstaller { inherit pkgs; inherit target; }}/bin/skills-install-${target}";
             packages = commonPackages;
+            DYLEAN_SRC = inputs.dylean;
           };
         in
         rec {
           default = agy;
           codex = mkAgentShell "codex";
           agy = mkAgentShell "agy";
+          veil = import ./nix/veil.nix {
+            pkgs = unstablePkgs;
+            inherit lean;
+            veilSrc = inputs.veil;
+          };
         });
     };
 }

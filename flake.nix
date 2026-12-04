@@ -207,7 +207,11 @@ url = "github:trailofbits/trailmark/pull/75/head";
             inputs.dylint.packages.${system}.default
             unstablePkgs.rust-analyzer
           ];
-          mkAgentShell = target: pkgs.mkShell {
+          mkVeilShell = import ./nix/veil.nix {
+            pkgs = unstablePkgs;
+            veilSrc = inputs.veil;
+          };
+          mkAgentShell = target: mkVeilShell {
             shellHook = "${mkSkillInstaller { inherit pkgs; inherit target; }}/bin/skills-install-${target}";
             packages = commonPackages;
             DYLEAN_SRC = inputs.dylean;
@@ -217,11 +221,6 @@ url = "github:trailofbits/trailmark/pull/75/head";
           default = agy;
           codex = mkAgentShell "codex";
           agy = mkAgentShell "agy";
-          veil = import ./nix/veil.nix {
-            pkgs = unstablePkgs;
-            inherit lean;
-            veilSrc = inputs.veil;
-          };
         });
     };
 }

@@ -36,6 +36,13 @@ let
     fp-check = { from = "trailofbits-skills"; path = "plugins/fp-check/skills/fp-check"; };
     second-opinion = { from = "trailofbits-skills"; path = "plugins/second-opinion/skills/second-opinion"; };
   };
+  modelling = {
+    model-improvement = { from = "local"; path = "modelling/model-improvement"; };
+    protocol-formal-modelling = { from = "local"; path = "modelling/protocol-formal-modelling"; };
+    veil-state-modelling = { from = "local"; path = "modelling/veil-state-modelling"; };
+    verifpal-aaa-modelling = { from = "local"; path = "modelling/verifpal-aaa-modelling"; };
+    tla-to-veil = { from = "veil"; path = "tla-to-veil"; };
+  };
 in
 {
   sources = {
@@ -47,13 +54,15 @@ in
     dba-review.path = inputs.dba-review;
     eli5.path = inputs.eli5;
     i-have-adhd.path = inputs.i-have-adhd;
+    local.path = ../skills;
     luckys-agent-skills.path = inputs.luckys-agent-skills;
     tomzx-agents.path = inputs.tomzx-agents;
     trailofbits-skills.path = inputs.trailofbits-skills;
     trailofbits-skills-curated.path = inputs.trailofbits-skills-curated;
+    veil = { path = inputs.veil; subdir = ".agents/skills"; };
     wshobson-agents.path = inputs.wshobson-agents;
   };
-  skills = writing // runtimeTests // dba // dbqsql // operational // agentic // {
+  skills = writing // runtimeTests // dba // dbqsql // operational // agentic // modelling // {
     audit-augmentation = { from = "trailofbits-skills"; path = "plugins/trailmark/skills/audit-augmentation"; };
     audit-context-building = { from = "trailofbits-skills"; path = "plugins/audit-context-building/skills/audit-context-building"; };
     code-improver = { from = "trailofbits-skills"; path = "plugins/code-improver/skills/code-improver"; };

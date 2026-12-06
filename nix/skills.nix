@@ -41,7 +41,7 @@ let
     protocol-formal-modelling = { from = "local"; path = "modelling/protocol-formal-modelling"; };
     veil-state-modelling = { from = "local"; path = "modelling/veil-state-modelling"; };
     verifpal-aaa-modelling = { from = "local"; path = "modelling/verifpal-aaa-modelling"; };
-    tla-to-veil = { from = "veil"; path = "tla-to-veil"; };
+    tla-to-veil = { from = "tla-to-veil"; path = "."; };
   };
 in
 {
@@ -56,10 +56,10 @@ in
     i-have-adhd.path = inputs.i-have-adhd;
     local.path = ../skills;
     luckys-agent-skills.path = inputs.luckys-agent-skills;
+    tla-to-veil = { path = inputs.tla-to-veil; subdir = ".agents/skills/tla-to-veil"; };
     tomzx-agents.path = inputs.tomzx-agents;
     trailofbits-skills.path = inputs.trailofbits-skills;
     trailofbits-skills-curated.path = inputs.trailofbits-skills-curated;
-    veil = { path = inputs.veil; subdir = ".agents/skills"; };
     wshobson-agents.path = inputs.wshobson-agents;
   };
   skills = writing // runtimeTests // dba // dbqsql // operational // agentic // modelling // {

@@ -1,20 +1,15 @@
 ---
 name: veil-state-modelling
-description: Author, prove, model-check, simulate, and Nix-package multi-party state protocol models and bug counterexamples in Lean 4 + Veil. Covers kernel-reconstructed SMT proofs (veil.smt.trust false), z3 cross-checking, omega integer valuation theorems, finite-sort total orders for simultaneous unbounded proof and BFS model checking, executable counterexample modules, and offline Nix flake builds.
+description: Author, prove, model-check, and simulate multi-party state protocol models and bug counterexamples in Lean 4 + Veil. Covers kernel-reconstructed SMT proofs (veil.smt.trust false), z3 cross-checking, omega integer valuation theorems, finite-sort total orders for simultaneous unbounded proof and BFS model checking, and executable counterexample modules.
 ---
 
 # 📚 Lean 4 + Veil State Protocol Modelling
 
-Build machine-checked transition systems, quantitative invariants, and shortest counterexample witnesses in **Lean 4 + Veil** (`leanprover/lean4:v4.35.0`, `verse-lab/veil`). When translating an existing `.tla` + `.cfg` specification, load `tla-to-veil` alongside this skill.
+Build machine-checked transition systems, quantitative invariants, and shortest counterexample witnesses in **Lean 4 + Veil** (`leanprover/lean4:v4.35.0`, `verse-lab/veil`). When translating an existing `.tla` and `.cfg` specification, load the bundled `tla-to-veil` skill.
 
-## 1. Environment & Native FFI Rules
+## 1. Build
 
-- Use the Nix-provisioned Veil shell (`VEIL_SRC`, `lean` built with `-DLEAN_PLATFORM_TARGET`, `llvmPackages.libcxxStdenv`, `-fuse-ld=lld`, `z3`, `unzip`).
-- **Always verify via `lake build <RootTarget>`** (not bare `lean <file>.lean`): `lake build` automatically supplies `--load-dynlib` for `libQq_Qq.so`, `libauto_Auto.so`, `libcvc5_cvc5.so`, and `libsmt_Smt.so` and serializes package locks cleanly.
-- If a parent repository `.gitignore` ignores `*.json`, add `!lake-manifest.json` in `state/.gitignore` so `lake-manifest.json` stays tracked.
-- For pure offline Nix `checks.veil` derivations (`nix flake check`), follow [references/nix-offline-flake.md](references/nix-offline-flake.md).
-
----
+Run `lake build <RootTarget>` from the project's Lean workspace in the agent shell. Pin Veil in the project's Lake configuration and commit `lean-toolchain` and `lake-manifest.json`.
 
 ## 2. Simultaneous Unbounded Proofs & Finite `#model_check`
 

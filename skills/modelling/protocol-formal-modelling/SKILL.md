@@ -1,16 +1,15 @@
 ---
 name: protocol-formal-modelling
-description: Build, audit, and verify formal protocol specifications combining Dolev-Yao AAA models (Verifpal), multi-party state/risk/escrow transition systems (Lean 4 + Veil), reverse-engineered external SDK/venue models, split defect catalogs, and unified offline Nix flake checks. Use when asked to formally model, specify, or prove security and state-sync invariants of a protocol or multi-venue system.
+description: Build, audit, and verify formal protocol specifications combining Dolev-Yao AAA models (Verifpal), multi-party state/risk/escrow transition systems (Lean 4 + Veil), reverse-engineered external SDK/venue models, and split defect catalogs. Use when asked to formally model, specify, or prove security and state-sync invariants of a protocol or multi-venue system.
 ---
 
 # 📚 Protocol Formal Modelling (`protocol/`)
 
-Extract, specify, and machine-verify coupled cryptographic and state-transition protocols from source code, specifications, and external venue SDKs using Nix-provisioned provers (`verifpal`, Lean 4 + `veil`, `cvc5`, `z3`).
+Extract, specify, and machine-verify coupled cryptographic and state-transition protocols from source code, specifications, and external venue SDKs. Use `verifpal`, Lean, Lake, `cvc5`, and `z3` from the agent shell. Declare Veil in the Lean project's Lake configuration.
 
 ## Requires & Strict Harness
 
 - **Effort (`🏋️`):** High+. Abort if low-effort or small model is forced on orchestration.
-- **Nix-Only Tooling:** All provers (`verifpal`, `lean` 4.35.0 built with `-DLEAN_PLATFORM_TARGET`, `$VEIL_SRC`, `z3`, `lld`, `unzip`) must come from a declarative Nix shell (`nix develop` or target `protocol/flake.nix`). Never run runtime package managers (`npm`, `pip`, `elan`, `cargo install`).
 - **Workspace Isolation:** Never mutate an active developer working tree. Create an isolated `git worktree` or clone under `/tmp/<repo>-<target>/` before rebasing, editing, or running provers.
 - **Fail-Closed Pipeline:** Do not silently skip prover passes, weaken invariants (`assume` in place of `invariant`), trust unverified SMT goals (`veil.smt.trust true`), or leave `sorry`. On any infrastructure, prover, or ambiguity blocker, stop dependent work and ask the human.
 - **File-Mediated Subagent Orchestration:** Split orthogonal verification passes across worker subagents (`veil-state-modelling`, `verifpal-aaa-modelling`, external SDK reverse-engineering) communicating strictly via durable Markdown files (`subagents/<pass>.md`).
@@ -68,8 +67,8 @@ Organize deliverables under `<subproject>/protocol/` with **only `flake.nix` and
 
 ```text
 protocol/
-├── flake.nix          # Unified Nix flake: checks.{verifpal,veil}, packages, devShells.default
-├── flake.lock         # Locked nixpkgs + pinned Lake/Veil git & static solver inputs
+├── flake.nix          # Development shell and Verifpal check
+├── flake.lock         # Pinned Nix inputs for the shell and Verifpal check
 ├── aaa/               # Symbolic Dolev-Yao cryptographic & AAA models (*.vp)
 ├── state/             # Lean 4 + Veil project (lean-toolchain, lakefile.lean, lake-manifest.json, *.lean)
 └── finding/           # All Markdown specs, venue models, split bug catalogs, and prover matrix (*.md)
@@ -90,7 +89,7 @@ protocol/
 2. **Parallel Subagent Passes (`🏋️: high`, 15+ min prover budgets):**
    - *AAA / Crypto Worker* (`verifpal-aaa-modelling`): Audit and author `protocol/aaa/*.vp`; run multi-session exhaustion (`--sessions 2, 4, 6, 8, 16` + `--auto-queries`) with `trunc = 0`.
    - *State & Sync Workers* (`veil-state-modelling`): Partition coupled state machines across modular `.lean` files (`<Venue>VenueModel`, `SyncAndCommitments`, `RiskAndAdmission`, `RebalanceAndWithdrawal`, `LiquidationProtocol`, `BugCounterexamples`). Prove invariants inductively (`veil.smt.trust false`), cross-check with `z3`, prove nonlinear integer bounds with `omega`, and run `#model_check interpreted` + `#simulate interpreted`.
-3. **Consolidation & Sandbox Gate:**
+3. **Consolidation & Verification:**
    - Verify every candidate bug against exact `file:line` source and reproduce a minimal trace in Veil or Verifpal (`fp-check`).
    - Apply `clear-technical-writing` / ASD-STE100-guided prose across `protocol/finding/*.md` and verify zero broken relative links across the repo.
-   - Run `nix flake check -L` inside `protocol/` so both `checks.verifpal` and `checks.veil` pass inside the networkless Nix sandbox before committing and pushing.
+   - Run `nix flake check -L` inside `protocol/` for Verifpal and `lake build <RootTarget>` inside `protocol/state/` for Veil before committing and pushing.

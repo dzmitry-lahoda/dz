@@ -2,11 +2,11 @@
   description = "Review agents development shell";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     trailmark = {
       # url = "github:trailofbits/trailmark/main";
-url = "github:trailofbits/trailmark/pull/75/head";
+      url = "github:trailofbits/trailmark/pull/75/head";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -16,15 +16,6 @@ url = "github:trailofbits/trailmark/pull/75/head";
     };
     dylint.url = "github:trailofbits/dylint/pull/2216/head";
     verifpal.url = "github:symbolicsoft/verifpal/pull/76/head";
-    veil = {
-      url = "github:verse-lab/veil/v4.35.0";
-      flake = false;
-    };
-    dylean = {
-      # This revision uses Lean 4.35.0 from nixos-unstable.
-      url = "github:BobDyLean/dylean/113edd274418290b85c585778f2a1c5a2b20e032";
-      flake = false;
-    };
     agent-skills = {
       url = "github:Kyure-A/agent-skills-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -69,6 +60,10 @@ url = "github:trailofbits/trailmark/pull/75/head";
       url = "github:tomzx/agents/c2dd6af25f2205a73e087ecd8b447a0bae850f84";
       flake = false;
     };
+    tla-to-veil = {
+      url = "github:verse-lab/veil/v4.35.0";
+      flake = false;
+    };
     trailofbits-skills = {
       url = "github:trailofbits/skills/149d7b21f4067765b82e67029730b42d228ef4b4";
       flake = false;
@@ -84,12 +79,17 @@ url = "github:trailofbits/trailmark/pull/75/head";
     mewt.url = "github:trailofbits/mewt/main";
   };
 
-  outputs = inputs@{ nixpkgs, nixpkgs-unstable, trailmark, necessist, mewt, ... }:
+  outputs =
+    inputs@{
+      nixpkgs,
+      nixpkgs-unstable,
+      trailmark,
+      necessist,
+      mewt,
+      ...
+    }:
     let
-      supportedSystems = [
-        "aarch64-darwin"
-        "x86_64-linux"
-      ];
+      supportedSystems = [ "x86_64-linux" ];
 
       agentLib = inputs.agent-skills.lib.agent-skills;
       skillConfig = import ./nix/skills.nix { inherit inputs; };
@@ -97,48 +97,54 @@ url = "github:trailofbits/trailmark/pull/75/head";
         inherit (skillConfig) sources skills;
         catalog = { };
       };
-      skillBundle = system: agentLib.mkBundle {
-        pkgs = nixpkgs.legacyPackages.${system};
-        inherit selection;
-      };
+      skillBundle =
+        system:
+        agentLib.mkBundle {
+          pkgs = nixpkgs.legacyPackages.${system};
+          inherit selection;
+        };
 
-      mkSkillInstaller = { pkgs, target }:
+      mkSkillInstaller =
+        { pkgs, target }:
         let
           bundle = skillBundle pkgs.system;
         in
-          if target == "codex" then
-            agentLib.mkSyncProgram {
-              mode = "local";
-              programName = "skills-install-codex";
-              inherit pkgs bundle;
-              targets = {
-                codex = agentLib.defaultLocalTargets.codex // { enable = true; };
+        if target == "codex" then
+          agentLib.mkSyncProgram {
+            mode = "local";
+            programName = "skills-install-codex";
+            inherit pkgs bundle;
+            targets = {
+              codex = agentLib.defaultLocalTargets.codex // {
+                enable = true;
               };
-            }
-          else if target == "agy" then
-            let
-              agyInstallers = nixpkgs.lib.mapAttrsToList (name: _:
-                agentLib.mkSyncProgram {
-                  mode = "local";
-                  programName = "skills-install-agy-${name}";
-                  inherit pkgs;
-                  bundle = "${bundle}/${name}";
-                  targets.antigravity = {
-                    enable = true;
-                    dest = ".agents/skills/${name}";
-                    structure = "link";
-                  };
-                }
-              ) selection;
-            in
-              pkgs.writeShellApplication {
-                name = "skills-install-agy";
-                text = nixpkgs.lib.concatMapStringsSep "\n"
-                  (installer: "${installer}/bin/${installer.name}")
-                  agyInstallers;
+            };
+          }
+        else if target == "agy" then
+          let
+            agyInstallers = nixpkgs.lib.mapAttrsToList (
+              name: _:
+              agentLib.mkSyncProgram {
+                mode = "local";
+                programName = "skills-install-agy-${name}";
+                inherit pkgs;
+                bundle = "${bundle}/${name}";
+                targets.antigravity = {
+                  enable = true;
+                  dest = ".agents/skills/${name}";
+                  structure = "link";
+                };
               }
-          else
-            throw "Unknown target: ${target}";
+            ) selection;
+          in
+          pkgs.writeShellApplication {
+            name = "skills-install-agy";
+            text = nixpkgs.lib.concatMapStringsSep "\n" (
+              installer: "${installer}/bin/${installer.name}"
+            ) agyInstallers;
+          }
+        else
+          throw "Unknown target: ${target}";
 
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
     in
@@ -149,34 +155,40 @@ url = "github:trailofbits/trailmark/pull/75/head";
       checks = forAllSystems (system: {
         skills = skillBundle system;
       });
-      apps = forAllSystems (system:
+      apps = forAllSystems (
+        system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
         in
         {
           skills-install-codex = {
             type = "app";
-            program = "${mkSkillInstaller { inherit pkgs; target = "codex"; }}/bin/skills-install-codex";
+            program = "${
+              mkSkillInstaller {
+                inherit pkgs;
+                target = "codex";
+              }
+            }/bin/skills-install-codex";
           };
           skills-install-agy = {
             type = "app";
-            program = "${mkSkillInstaller { inherit pkgs; target = "agy"; }}/bin/skills-install-agy";
+            program = "${
+              mkSkillInstaller {
+                inherit pkgs;
+                target = "agy";
+              }
+            }/bin/skills-install-agy";
           };
-        });
-      devShells = forAllSystems (system:
+        }
+      );
+      devShells = forAllSystems (
+        system:
         let
           pkgs = import nixpkgs {
             inherit system;
             config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "codeql";
           };
           unstablePkgs = import nixpkgs-unstable { inherit system; };
-          lean = unstablePkgs.lean4.overrideAttrs (previous: {
-            allowSubstitutes = false;
-            # lean-cvc5 uses System.Platform.target to select its native library.
-            cmakeFlags = previous.cmakeFlags ++ [
-              "-DLEAN_PLATFORM_TARGET=${unstablePkgs.stdenv.hostPlatform.config}"
-            ];
-          });
           commonPackages = [
             pkgs.bashInteractive
             pkgs.codeql
@@ -189,7 +201,8 @@ url = "github:trailofbits/trailmark/pull/75/head";
             pkgs.secretspec
             pkgs.jdk17_headless
             pkgs.nodejs_22
-            lean
+            unstablePkgs.elan
+            unstablePkgs.cvc5
             pkgs.tlaplus
             pkgs.quint
             unstablePkgs.squawk
@@ -206,21 +219,34 @@ url = "github:trailofbits/trailmark/pull/75/head";
             unstablePkgs.google-cloud-sdk
             inputs.dylint.packages.${system}.default
             unstablePkgs.rust-analyzer
+            unstablePkgs.curl
+            unstablePkgs.llvmPackages.clang
+            unstablePkgs.llvmPackages.libcxx
+            unstablePkgs.llvmPackages.lld
+            unstablePkgs.unzip
+            unstablePkgs.zipperposition
+            unstablePkgs.z3
+            unstablePkgs.cadical
+            unstablePkgs.gmp
+            unstablePkgs.libpoly
           ];
-          mkVeilShell = import ./nix/veil.nix {
-            pkgs = unstablePkgs;
-            veilSrc = inputs.veil;
-          };
-          mkAgentShell = target: mkVeilShell {
-            shellHook = "${mkSkillInstaller { inherit pkgs; inherit target; }}/bin/skills-install-${target}";
-            packages = commonPackages;
-            DYLEAN_SRC = inputs.dylean;
-          };
+          mkAgentShell =
+            target:
+            unstablePkgs.mkShell {
+              shellHook = "${
+                mkSkillInstaller {
+                  inherit pkgs;
+                  inherit target;
+                }
+              }/bin/skills-install-${target}";
+              packages = commonPackages;
+            };
         in
         rec {
           default = agy;
           codex = mkAgentShell "codex";
           agy = mkAgentShell "agy";
-        });
+        }
+      );
     };
 }

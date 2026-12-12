@@ -11,11 +11,12 @@
     };
 
     necessist = {
-      url = "github:trailofbits/necessist/pull/2005/head";
+      url = "github:trailofbits/necessist/main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dylint.url = "github:trailofbits/dylint/pull/2216/head";
-    verifpal.url = "github:symbolicsoft/verifpal/pull/76/head";
+    verifpal.url = "github:symbolicsoft/verifpal/master";
+    semgrep.url = "git+https://github.com/semgrep/semgrep?ref=develop&shallow=1&submodules=1";
     agent-skills = {
       url = "github:Kyure-A/agent-skills-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -196,6 +197,7 @@
             trailmark.packages.${system}.default
             necessist.packages.${system}.default
             inputs.verifpal.packages.${system}.default
+            inputs.semgrep.packages.${system}.default
             pkgs.uv
             pkgs.sqruff
             pkgs.secretspec

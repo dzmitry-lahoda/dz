@@ -5,8 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     trailmark = {
-      # url = "github:trailofbits/trailmark/main";
-      url = "github:trailofbits/trailmark/pull/75/head";
+      url = "github:trailofbits/trailmark/main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

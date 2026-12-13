@@ -9,13 +9,18 @@ Opinionated set of skills for coding style Rust in this Repo.
 
 ## Tools
 
+
 - sg(ast-grep)
 - rg(ripgrep)
 
-Effort High+:
+**Effort High+**:
 
 Do type aware queries:
 - rust-analyzer 
+
+**Efforts +High**:
+
+Make custom Rust queries
 - dylint
 
 ## Prefer tuples over named tuples in case of different types of fields.

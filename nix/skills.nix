@@ -56,6 +56,7 @@ in
     i-have-adhd.path = inputs.i-have-adhd;
     local.path = ../skills;
     luckys-agent-skills.path = inputs.luckys-agent-skills;
+    luckys-rest-api.path = inputs.luckys-rest-api;
     tla-to-veil = { path = inputs.tla-to-veil; subdir = ".agents/skills/tla-to-veil"; };
     tomzx-agents.path = inputs.tomzx-agents;
     trailofbits-skills.path = inputs.trailofbits-skills;
@@ -74,7 +75,7 @@ in
     graph-evolution = { from = "trailofbits-skills"; path = "plugins/trailmark/skills/graph-evolution"; };
     guidelines-advisor = { from = "trailofbits-skills"; path = "plugins/building-secure-contracts/skills/guidelines-advisor"; };    
     mermaid-to-proverif = { from = "trailofbits-skills"; path = "plugins/trailmark/skills/mermaid-to-proverif"; };
-    rest-api-best-practices = { from = "luckys-agent-skills"; path = "skills/rest-api-best-practices"; };
+    rest-api-best-practices = { from = "luckys-rest-api"; path = "skills/rest-api-best-practices"; };
     rust-review = { from = "trailofbits-skills"; path = "plugins/rust-review/skills/rust-review"; };
     security-audit = { from = "cloudflare-security-audit"; path = "skills/security-audit"; };
     slicing-code-context = { from = "trailofbits-skills"; path = "plugins/trailmark/skills/slicing-code-context"; };

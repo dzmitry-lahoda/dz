@@ -14,22 +14,24 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dylint.url = "github:trailofbits/dylint/pull/2216/head";
-    verifpal.url = "github:symbolicsoft/verifpal/master";
-    semgrep.url = "git+https://github.com/semgrep/semgrep?ref=develop&shallow=1&submodules=1";
+    verifpal = {
+      url = "github:symbolicsoft/verifpal/pull/78/head";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     agent-skills = {
       url = "github:Kyure-A/agent-skills-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     agentic-awesome-skills = {
-      url = "github:sickn33/agentic-awesome-skills/78acbe3f333315cfdd887c81a11aa1ffe42f8e64";
+      url = "github:sickn33/agentic-awesome-skills/50444cb5d63c32d339e5dd719b19b06dc86d12e0";
       flake = false;
     };
     asd-ste100-skill = {
-      url = "github:danyuchn/asd-ste100-skill/6f7bb361ae9b97a9fcb5f5c57cbac40eacf2d438";
+      url = "github:danyuchn/asd-ste100-skill/c5026c9e262e62bf8c500a46a195a92b2469765f";
       flake = false;
     };
     awesome-copilot = {
-      url = "github:github/awesome-copilot/f95f1b4c3b153984e3da2744cef395c2355d0a44";
+      url = "github:github/awesome-copilot/661f6a79af554bc8dde726805b757a35b3a6224a";
       flake = false;
     };
     caveman = {
@@ -37,7 +39,7 @@
       flake = false;
     };
     cloudflare-security-audit = {
-      url = "github:cloudflare/security-audit-skill/c1c8a8c1471069fb0e188eeaff69b8e8db6564a8";
+      url = "github:cloudflare/security-audit-skill/b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6";
       flake = false;
     };
     dba-review = {
@@ -49,11 +51,15 @@
       flake = false;
     };
     i-have-adhd = {
-      url = "github:ayghri/i-have-adhd/58494af57962b2d7a996b4d419474380a299af5e";
+      url = "github:ayghri/i-have-adhd/658a9d0ff51e087300d864d8fa3569426337f997";
       flake = false;
     };
     luckys-agent-skills = {
       url = "github:luckys/agent-skills/8a36591aa9cc75cb5eabe73178b846a343c1fedf";
+      flake = false;
+    };
+    luckys-rest-api = {
+      url = "github:luckys/agent-skills/93eae4e16779e5d1d3c65e1a715d0afd678cafbe";
       flake = false;
     };
     tomzx-agents = {
@@ -61,7 +67,7 @@
       flake = false;
     };
     tla-to-veil = {
-      url = "github:verse-lab/veil/v4.35.0";
+      url = "github:verse-lab/veil/v4.36.0";
       flake = false;
     };
     trailofbits-skills = {
@@ -73,10 +79,13 @@
       flake = false;
     };
     wshobson-agents = {
-      url = "github:wshobson/agents/a30778f8c4e6b0a87567941b7cca4f534bf642b6";
+      url = "github:wshobson/agents/36715e2bc3094d584612ec4cf91d290bfb526ac8";
       flake = false;
     };
-    mewt.url = "github:trailofbits/mewt/main";
+    mewt = {
+      url = "github:trailofbits/mewt/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -121,27 +130,14 @@
             };
           }
         else if target == "agy" then
-          let
-            agyInstallers = nixpkgs.lib.mapAttrsToList (
-              name: _:
-              agentLib.mkSyncProgram {
-                mode = "local";
-                programName = "skills-install-agy-${name}";
-                inherit pkgs;
-                bundle = "${bundle}/${name}";
-                targets.antigravity = {
-                  enable = true;
-                  dest = ".agents/skills/${name}";
-                  structure = "link";
-                };
-              }
-            ) selection;
-          in
-          pkgs.writeShellApplication {
-            name = "skills-install-agy";
-            text = nixpkgs.lib.concatMapStringsSep "\n" (
-              installer: "${installer}/bin/${installer.name}"
-            ) agyInstallers;
+          agentLib.mkSyncProgram {
+            mode = "local";
+            programName = "skills-install-agy";
+            inherit pkgs bundle;
+            targets.antigravity = agentLib.defaultLocalTargets.antigravity // {
+              enable = true;
+              structure = "symlink-tree";
+            };
           }
         else
           throw "Unknown target: ${target}";
@@ -151,6 +147,10 @@
     {
       packages = forAllSystems (system: {
         agent-skills-bundle = skillBundle system;
+        agy = (import nixpkgs-unstable {
+          inherit system;
+          config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "antigravity-cli";
+        }).antigravity-cli;
       });
       checks = forAllSystems (system: {
         skills = skillBundle system;
@@ -196,7 +196,7 @@
             trailmark.packages.${system}.default
             necessist.packages.${system}.default
             inputs.verifpal.packages.${system}.default
-            inputs.semgrep.packages.${system}.default
+            pkgs.semgrep
             pkgs.uv
             pkgs.sqruff
             pkgs.secretspec
@@ -212,7 +212,13 @@
             pkgs.ripgrep
             pkgs.jujutsu
             pkgs.eza
-            mewt.packages.${system}.default
+            # Mewt's upstream overlay passes the removed zlib.static argument.
+            ((mewt.inputs.crane.mkLib pkgs).buildPackage {
+              src = mewt.outPath;
+              nativeBuildInputs = [ pkgs.pkg-config ];
+              buildInputs = [ pkgs.sqlite ];
+              doCheck = false; # Match upstream's native package.
+            })
             unstablePkgs.bun
             unstablePkgs.apm-cli
             unstablePkgs.slack-cli

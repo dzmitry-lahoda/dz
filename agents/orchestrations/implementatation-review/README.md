@@ -1,12 +1,12 @@
 # Prompt template
- Run `implementatation-review` orchestration on {issue-url}. 
+ Run `implementatation-review` with devnet orchestration nix flake added in https://github.com/n1xyz/proton/pull/3932 . CONSIDER WHOLE prime FOLDER to be PR code. 
   SPEC/docs/requiremnts (and links from it).
   I ask to allow delegation and parallel flow.
   Stop on first infra, dependency, install, or configuration failure.
   Allow me to resolve issues or agree to proceed with known hiccup.
   Run with high+ thinking effort on frontier model.
-  I allow total run under 1 hours.
-  And subruns per agent to be 15 minutes.
+  I allow total run under 90 minutes.
+  And subruns per agent to be 25 minutes.
   In case of external failures (like networking failures), retrun several times as needed.
 
 # How to use

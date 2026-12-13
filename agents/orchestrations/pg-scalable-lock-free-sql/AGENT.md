@@ -263,7 +263,8 @@ Tasks:
 - For every minimized fuzz case that reaches a changed SQL path, also run `EXPLAIN (ANALYZE, BUFFERS, WAL, FORMAT JSON)` and save the plan.
 - Include at least one generated high-cardinality dataset shaped like bigreal table sizes or bigreal cardinality ratios when local resources allow it.
 - Run fuzz cases only against `PG_LOCAL` or a disposable test database. Never fuzz against bigreal.
-- **Async DB Initialization:** When spawning local databases (e.g., `nix run .#nord-deps`), the port opening does NOT mean the DB is ready. Scripts MUST poll `information_schema.tables` until schemas and extensions fully populate before running workloads.
+- **Async DB Initialization:** When spawning local databases use proper check READYness check for specific database.
+
 - Use transaction-only cases when possible: `BEGIN`, insert generated rows, run checks, then `ROLLBACK`.
 - Save seeds, SQL setup, failing cases, and query outputs into `fuzz-local.md`.
 - Report only minimized failing cases as candidate findings.
@@ -275,8 +276,8 @@ This is a launcher subagent. It owns the third worktree `M`, the reviewed worktr
 
 Load these skills:
 
-- `property-based-testing`: `https://github.com/trailofbits/skills/tree/main/plugins/property-based-testing`
-- `dba-review`: `https://github.com/dhdtech/dba-review`
+- `property-based-testing`
+- `dba-review`
 
 Tasks:
 
@@ -296,7 +297,7 @@ Tasks:
 
 Load these skills:
 
-- `fp-check`: `https://github.com/trailofbits/skills/tree/main/plugins/fp-check`
+- `fp-check`
 
 Tasks:
 
@@ -310,8 +311,8 @@ Tasks:
 
 Load these skills:
 
-- `sql-optimization-patterns`: `https://github.com/wshobson/agents/blob/main/plugins/developer-essentials/skills/sql-optimization-patterns/SKILL.md`
-- `sql-optimization`: `https://github.com/github/awesome-copilot/blob/main/skills/sql-optimization/SKILL.md`
+- `sql-optimization-patterns`
+- `sql-optimization`
 - https://github.com/sickn33/antigravity-awesome-skills/blob/main/skills/postgresql/SKILL.md
 - https://github.com/github/awesome-copilot/blob/main/skills/postgresql-optimization/SKILL.md
 

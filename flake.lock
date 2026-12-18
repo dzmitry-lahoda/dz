@@ -612,16 +612,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1797117770,
+        "lastModified": 1797187318,
         "narHash": "sha256-CPUGaF7xN6WC2fSpZk+EJK6DqXdvSwtVMUwX9doDfrk=",
         "owner": "symbolicsoft",
         "repo": "verifpal",
-        "rev": "92f5fb03d92a62c365c31ac561f9b0635701d284",
+        "rev": "d64865c3bcc72921b7a1d982ab53dc7e3449397e",
         "type": "github"
       },
       "original": {
         "owner": "symbolicsoft",
-        "ref": "pull/78/head",
         "repo": "verifpal",
         "type": "github"
       }

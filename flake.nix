@@ -15,7 +15,7 @@
     };
     dylint.url = "github:trailofbits/dylint/pull/2216/head";
     verifpal = {
-      url = "github:symbolicsoft/verifpal/pull/78/head";
+      url = "github:symbolicsoft/verifpal";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
     agent-skills = {

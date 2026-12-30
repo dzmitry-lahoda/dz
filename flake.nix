@@ -147,10 +147,11 @@
     {
       packages = forAllSystems (system: {
         agent-skills-bundle = skillBundle system;
-        agy = (import nixpkgs-unstable {
-          inherit system;
-          config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "antigravity-cli";
-        }).antigravity-cli;
+        agy =
+          (import nixpkgs-unstable {
+            inherit system;
+            config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "antigravity-cli";
+          }).antigravity-cli;
       });
       checks = forAllSystems (system: {
         skills = skillBundle system;
@@ -186,12 +187,20 @@
         let
           pkgs = import nixpkgs {
             inherit system;
-            config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "codeql";
+            config.allowUnfreePredicate =
+              pkg:
+              builtins.elem (nixpkgs.lib.getName pkg) [
+                "codeql"
+                "coderabbit-cli"
+                "devin-cli"
+              ];
           };
           unstablePkgs = import nixpkgs-unstable { inherit system; };
           commonPackages = [
             pkgs.bashInteractive
             pkgs.codeql
+            (pkgs.callPackage ./nix/coderabbit-cli.nix { })
+            pkgs.devin-cli
             pkgs.postgresql
             trailmark.packages.${system}.default
             necessist.packages.${system}.default
